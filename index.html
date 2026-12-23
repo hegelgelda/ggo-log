@@ -1,0 +1,246 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101214"><title>GGO LOG｜実戦ノート</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--bg:#101214;--box:#1b1e21;--edge:#303438;--mut:#a8afb5;--lime:#c1f76a;--blue:#75bbff;--green:#5ce1aa;--red:#ff888c}
+body{margin:0;background:#090a0c;color:#f3f5f7;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+#app,nav,dialog{max-width:520px;margin:auto;background:var(--bg)}
+#app{padding:0 16px calc(110px + env(safe-area-inset-bottom));min-height:100dvh}
+header,.row,.bar,button,nav,summary{display:flex;align-items:center;gap:8px}
+header,.bar,summary{justify-content:space-between}
+header{padding:calc(15px + env(safe-area-inset-top)) 0 15px}
+.brand{font:bold italic 22px Arial;letter-spacing:-1px}.brand span{color:var(--lime)}
+svg{height:21px;width:21px;flex:none;vertical-align:middle}
+small,.sub,label,p{font-size:12px;color:var(--mut)}p{line-height:1.8;margin:9px 0}
+b,strong,h1,h2{font-weight:700}h1{font-size:24px;letter-spacing:-.5px;margin:3px 0 14px}h2{font-size:16px;margin:0}
+em,.tag{color:var(--lime);font:700 11px/1.5 monospace;letter-spacing:1px}
+.tag{padding:4px 9px;border:1px solid #465637;border-radius:8px;letter-spacing:0}
+button,input,select{font:inherit;border:1px solid var(--edge);background:#272b30;color:inherit;border-radius:12px;min-height:46px;padding:9px;min-width:0}
+input,select{background:#131518;width:100%;font-size:16px;margin-top:5px}
+input{font:600 22px Arial;height:54px}
+button{cursor:pointer;justify-content:center;font-weight:600;touch-action:manipulation}
+button:active{transform:scale(.97);filter:brightness(1.25)}
+button:disabled{opacity:.35}.main,.chosen{background:var(--lime);color:#19210f;border-color:var(--lime)}
+.wide{width:100%;min-height:54px;font-size:16px;margin-top:12px}
+.flat{background:none;border:0;min-height:40px;color:var(--mut);padding:5px;font-size:13px}
+.box,details{background:var(--box);border:1px solid #2c3034;border-radius:18px;padding:15px;margin:12px 0}
+.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,#222c20,#18201c);overflow:hidden;border-color:#38442b;padding:18px;margin-top:1px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:9px}
+.g3{--cols:3}.gap{margin-top:12px}.gap2{margin-top:20px}
+summary{cursor:pointer;list-style:none;font-weight:600;min-height:28px}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--mut)}details[open]>summary:after{content:'−'}
+nav{position:fixed;bottom:0;left:0;right:0;border-top:1px solid var(--edge);padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#151719f7;z-index:3}
+nav button{flex:1;flex-direction:column;font-size:11px;gap:3px;border:0;background:none;color:var(--mut);padding:6px}
+nav .on,.lime{color:var(--lime)}nav .on{background:#252f20}
+.kpi{font:700 26px Arial;letter-spacing:-.6px;margin-top:3px}
+.kpi small{font:500 13px Arial;margin-left:4px}
+.metrics>div+div{border-left:1px solid #41483c;padding-left:12px}
+.matrix{display:grid;grid-template-columns:1.8fr repeat(3,1fr);gap:7px;align-items:center;margin-top:12px}
+.matrix b{font-size:13px}.matrix small{display:block;font-size:10px}
+.c0{--ink:var(--blue)}.c1{--ink:var(--green)}.c2{--ink:var(--red)}
+.tint{color:var(--ink)}button.tint{background:color-mix(in srgb,var(--ink) 10%,#171a1e);border-color:color-mix(in srgb,var(--ink) 26%,#171a1e)}
+.dot{height:10px;width:10px;display:inline-block;border-radius:50%;background:currentColor}
+.event{padding:11px 0;border-bottom:1px solid var(--edge);display:flex;gap:10px;align-items:center}.event:last-child{border:0}.event div{flex:1}.event b{font-size:13px}
+dialog{padding:18px 16px calc(22px + env(safe-area-inset-bottom));border:1px solid #363a3f;color:white;background:#191c1f;border-radius:23px 23px 0 0;top:auto;bottom:0;width:100%;max-height:93dvh;overflow:auto}
+dialog::backdrop{background:#020408b8;backdrop-filter:blur(3px)}
+dialog .box,dialog details{background:#21252a}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;border-radius:30px;padding:10px 16px;background:#eef4e8;color:#1a2418;z-index:6;white-space:nowrap;font-weight:600;pointer-events:none}
+.min{font-size:11px}.danger{color:var(--red)}.bin{border-top:1px solid var(--edge);padding:11px 0}
+table{width:100%;font-size:13px;text-align:right;border-collapse:collapse}td,th{padding:9px 3px;border-bottom:1px solid var(--edge)}th{font-size:11px;color:var(--mut)}td:first-child,th:first-child{text-align:left}
+@media(max-width:370px){#app{padding-inline:10px}.box{padding:11px}.matrix{gap:5px}.matrix button{gap:4px;padding:6px}.matrix b{font-size:12px}.kpi{font-size:23px}}
+
+#app>details{padding:10px 14px;margin:8px 0}
+.grid.g3.gap:has(.zone){gap:6px}
+.zone{min-height:44px}
+header{padding-block:12px}
+header .tag{min-height:35px;background:#27321e;font:600 13px sans-serif}
+body:has(dialog[open]){overflow:hidden}
+dialog button.wide{position:sticky;bottom:0;box-shadow:0 8px 15px #191c1f}
+
+.counter{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:2px;margin-top:6px}
+.counter button{min-height:44px;font-size:22px;padding:0}
+.counter output{font:600 20px Arial}
+.counter button:last-child{color:var(--lime)}
+#hint{margin:0;min-height:44px;font-size:14px}
+.hintRow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px}
+.hintRow label{color:inherit;font-weight:600;font-size:14px}
+#extras summary{min-height:36px}
+#extraInfo:not(:empty){display:block;color:var(--lime);margin-top:3px}
+#extras[open] #extraInfo{display:none}
+
+.zoneAction{background:#86ceff;color:#0a2334;border-color:#86ceff;min-height:50px;flex:1;max-width:72%}
+label{min-width:0}
+:is(#app,#sheet) :is(select,input:not([type=hidden])),.choices button{height:50px;min-height:50px;padding:0 10px;font-size:16px;font-weight:600;line-height:normal}
+#sheet label,#sheet .caption{font-size:13px;font-weight:600;color:#cbd1d6}
+#sheet h2{color:#94d6ff;font-size:19px}
+#sheet .grid{gap:10px}
+#sheet :is(#zone,#result,#cause){background:color-mix(in srgb,var(--tone,#86ceff) 11%,#12181e);border-color:color-mix(in srgb,var(--tone,#86ceff) 50%,#202830);color:var(--tone,#86ceff)}
+#sheet option{color:white;background:#1b1e21}
+#sheet #cause{--tone:#d6b2ff}
+#sheet .counter button{height:50px}
+#sheet .choices{margin-top:5px;gap:8px}
+.choices button{--accent:var(--green);font-size:14px;color:var(--accent);background:#192a28;border-color:#34564c;padding:2px}
+.choices button:first-child{--accent:#ffa09a;background:#332324;border-color:#643f40}
+.choices button[aria-pressed=true]{background:var(--accent);color:#101918;border-color:var(--accent)}
+#sheet summary{min-height:28px}
+#sheet details{padding:10px 12px}
+#sheet .wide{height:50px;min-height:50px;margin-top:4px}
+@media(max-width:360px){.choices button{font-size:13px}#sheet{padding-inline:11px}#sheet :is(select,input:not([type=hidden])){padding-inline:6px}}
+</style></head>
+<body><div id="app"></div><dialog id="sheet"></dialog><div hidden id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet')
+const icons={input:'M12 2v20M2 12h20 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0',history:'M3 4v6h6M4 10a9 9 0 1 1 1 8M12 7v6l4 2',chart:'M4 20v-7M12 20V4M20 20V9',settings:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6m9 6v6M3 12h13m4 0h1M16 9v6',undo:'M8 4l-6 6 6 6M3 10h11q7 0 7 6v3',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',close:'M6 6l12 12M6 18 18 6',ok:'M4 12l5 5L20 6',down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'}
+const icon=k=>'<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
+const items=['光剣','アミュスフィア','ヘカートⅡ','黒星','バギー'],modes=['キリト','詩乃','シノン','死銃','全モード'],colors=['青','緑','赤'],zones=['50G','100G','250G','350G','500G','650G','800G','実G天井','その他'],results=['非当選','CZ成功','CZ失敗','AT直撃','通過・判別不能','途中終了'],reasons=['やめ','続行（アイテム）','続行（mode）','続行（天井）']
+const btn=(txt,fn,cl='')=>'<button type="button" class="'+cl+'" onclick="'+fn+'">'+txt+'</button>'
+const sel=(id,label,list,v)=>'<label>'+label+'<select id="'+id+'">'+list.map(s=>'<option '+(s==v?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
+const tens=v=>Math.floor(Number(v)/10)*10
+function num(id,l,v=''){
+ const min=id==='ec'?tens(Math.max(state(active()).cz,state(active()).n-50)):id==='el'?tens(state(active()).lcd):0
+ const max=Math.max(1500,min+500)
+ let opts='<option value="" disabled '+(v===''?'selected':'')+'>選択</option>'
+ for(let g=min;g<=max;g+=10)opts+='<option value="'+g+'" '+(v!==''&&tens(v)===g?'selected':'')+'>'+g+'G</option>'
+ return '<label>'+l+'<select class="realG" id="'+id+'">'+opts+'</select></label>'
+}
+function restoreField(el,v){
+ if(el.classList.contains('realG')&&v!=='')v=tens(v)
+ if(el.id==='reason'&&!reasons.includes(v))v=({'離席':reasons[0],'天井狙い':reasons[3],'モード示唆':reasons[2]})[v]||reasons[1]
+ el.value=v
+}
+const now=()=>new Date().toISOString(),time=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),date=t=>new Date(t).toLocaleDateString('ja-JP')
+const key=()=>demo?'ggo.try.1':'ggo.real.1'
+let demo=sessionStorage.demo==='yes',db=JSON.parse(localStorage.getItem(key())||'[]'),page=0,undoStack=[],timer
+const active=()=>db.find(s=>!s.end),last=s=>s.log.at(-1),state=s=>last(s)?.next||s.start
+function flash(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,1800)}
+function save(){try{localStorage.setItem(key(),JSON.stringify(db))}catch{alert('保存できません。CSVを出力してください。')}}
+function change(fn,msg){undoStack.push(JSON.stringify(db));if(undoStack.length>25)undoStack.shift();fn();save();sheet.close();render();if(msg)flash(msg)}
+function undo(){if(!undoStack.length)return;db=JSON.parse(undoStack.pop());save();sheet.close();render();flash('1つ前に戻しました')}
+function toggleDemo(){demo=!demo;sessionStorage.demo=demo?'yes':'no';db=JSON.parse(localStorage.getItem(key())||'[]');undoStack=[];if(demo&&!db.length){db=[{id:Date.now(),time:now(),target:'100G',start:{at:70,cz:70,lcd:90,ex:0,sc:0,n:50,red:false,round:1,segment:1},log:[],meta:{設定:'不明'}}];save()}page=0;render();scrollTo(0,0)}
+function modal(title,body){sheet.innerHTML='<div class="bar"><h2>'+title+'</h2>'+btn(icon('close'),'sheet.close()','flat')+'</div>'+body;if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+ const session=active()
+ if(session){
+  const draftKey=key()+'.event'
+  const id=[session.id,session.log.length,last(session)?.time,title].join('/')
+  let draft=JSON.parse(localStorage.getItem(draftKey)||'{}')
+  if(draft.id===id) for(let [k,v] of Object.entries(draft.values))if($(k))restoreField($(k),v)
+  sheet.oninput=()=>localStorage.setItem(draftKey,JSON.stringify({id,values:Object.fromEntries([...sheet.querySelectorAll('input,select')].map(el=>[el.id,el.value]))}))
+ }}
+function go(i){page=i;render();scrollTo(0,0)}
+const fields={設定:['不明','低設定想定','高設定想定','設定2以上確定','設定4以上確定','設定5以上確定','設定6確定','その他'],下限:['不明','B以上','C以上','D以上','天国'],通常:['不明','A','B','C','D','天国'],信頼度:['不明','推定','濃厚','確定'],...Object.fromEntries(modes.slice(0,4).map(m=>[m,['不明','否定','推定','濃厚','確定']])),根拠:['不明','アイテム','赤出現','AT挙動','直撃','演出','その他']}
+const metaForm=(label,meta={})=>'<details><summary>'+label+'</summary><div class="grid gap">'+Object.entries(fields).map(([k,l])=>sel('m'+k,k,l,meta[k])).join('')+'</div></details>'
+const metaRead=()=>Object.fromEntries(Object.keys(fields).map(k=>[k,$('m'+k).value]))
+function read(id){let el=$(id);if(!/^\d{1,5}$/.test(el.value)){el.focus();throw Error('ゲーム数を選択・入力してください')}return +el.value}
+function check(fn){try{fn()}catch(e){alert(e.message)}}
+const targetZones=['100G','250G','350G']
+const hints=['通常B以上','通常C以上','通常D以上','天国示唆','高モード弱','高モード強']
+function nextZone(){
+ const at=Number($('at').value)
+ const zone=targetZones.find(z=>parseInt(z)>at)
+ target(zones.indexOf(zone))
+}
+function counter(id,label){
+ return '<div class="stepper"><b>'+label+'</b><input type="hidden" id="'+id+'" value="0"><div class="counter"><button type="button" aria-label="'+label+'を減らす" disabled>−</button><output>0</output><button type="button" aria-label="'+label+'を増やす">＋</button></div></div>'
+}
+function wireCounters(root){
+ for(const el of root.querySelectorAll('.stepper')){
+  const input=el.querySelector('input'),out=el.querySelector('output'),buttons=el.querySelectorAll('button')
+  function paint(){
+   input.value=Math.max(0,Math.min(99999,parseInt(input.value)||0))
+   out.value=input.value
+   buttons[0].disabled=+input.value===0
+   buttons[1].disabled=+input.value===99999
+  }
+  paint()
+  buttons.forEach((b,i)=>b.onclick=()=>{
+   input.value=+input.value+(i?1:-1)
+   paint()
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+ }
+}
+function startForm(){return '<h1>記録ページ</h1><div class="box"><div class="bar"><h2>ゲーム数</h2><small>単位　G</small></div><div class="grid g3 gap">'+num('at','AT間')+num('cz','CZ間')+num('lcd','液晶')+'</div><p>実G・液晶Gは10G刻み。AT間から他の2項目を補完します。</p><div class="bar gap"><h2>狙いのゾーン</h2><small id="zoneHint"></small></div><div class="grid g3 gap">'+targetZones.map(z=>btn(z,'target('+zones.indexOf(z)+')','zone')).join('')+'</div></div><details id="extras"><summary><span>保有アイコン・履歴画面示唆<small id="extraInfo"></small></span></summary><div class="grid gap">'+counter('ex','EX')+counter('sc','SC')+'</div><div class="hintRow"><label for="hint">履歴画面示唆</label><select id="hint"><option value="">未選択</option>'+hints.map(h=>'<option>'+h+'</option>').join('')+'</select></div></details>'+btn('実戦を開始 '+icon('arrow'),'check(begin)','wide main')+'<p style="text-align:center">試作版　／　記録はこのブラウザに保存</p>'}
+let targetId=1
+function target(i){targetId=targetZones.includes(zones[i])?i:-1;$('zoneHint').textContent=targetId<0?'手動で選択してください':'AT間から自動選択・変更可';document.querySelectorAll('.zone').forEach(e=>e.classList.toggle('chosen',e.textContent===zones[targetId]))}
+function begin(){if(targetId<0)throw Error('狙いのゾーンを選択してください');let at=read('at'),cz=read('cz'),lcd=read('lcd'),ex=read('ex'),sc=read('sc');if(cz>at||lcd<cz)throw Error('CZ間はAT間以下、液晶はCZ間以上で入力してください');let s={id:Date.now(),time:now(),target:zones[targetId],start:{at,cz,lcd,ex,sc,n:Math.max(50,50*Math.floor(cz/50)),red:false,round:1,segment:1},log:[],meta:$('hint').value?{履歴画面示唆:$('hint').value}:{}};localStorage.removeItem(key()+'.draft');change(()=>db.unshift(s),'実戦を開始しました');scrollTo(0,0)}
+const metric=(l,v,u='G')=>'<div><small>'+l+'</small><div class="kpi">'+v+'<small>'+u+'</small></div></div>'
+const seat=(s,x)=>x.round===1&&x.segment===1&&x.n<=s.start.cz
+function live(s){
+ let x=state(s),old=seat(s,x)
+ return '<div class="box hero"><div class="bar"><em>● '+(demo?'DEMO':'LIVE')+'　 AT '+x.round+' / CZ '+x.segment+'</em><small>狙い　'+s.target+'</small></div><div class="grid g3 metrics gap">'+metric('AT間',x.at)+metric('CZ間',x.cz)+metric('液晶',x.lcd)+'</div><div class="bar gap"><small>最終記録時点　 EX '+x.ex+'　SC '+x.sc+'</small>'+btn('離席する','finish()','flat')+'</div></div><div class="bar">'+btn(icon('undo')+' 戻す','undo()','flat')+btn(icon('plus')+' ゾーン当落・CZ','zoneForm()','zoneAction')+'</div><div class="box"><div class="bar"><h2>アイテム</h2><span class="tag">'+(old?'着席時':'次の記録')+'　'+x.n+'G</span></div><div class="matrix">'+items.map((it,i)=>'<div><b>'+it+'</b><small>'+modes[i]+'</small></div>'+colors.map((c,j)=>btn('<i class="dot"></i>'+c,'record('+i+','+j+')','tint c'+j)).join('')).join('')+'</div></div><div class="bar gap2"><h2>記録の流れ</h2><small>新しい順</small></div>'+timeline(s)
+}
+function record(i,j){
+ let s=active(),x=state(s),n=x.n,old=seat(s,x)
+ const e={time:now(),type:'アイテム',item:items[i],color:colors[j],n,source:old?'着席時':'遊技中',phase:x.red?'赤確認後':j===2?'初回赤':'赤未確認',next:{...x,red:x.red||j===2,n:n+50}}
+ change(()=>s.log.push(e),n+'G　'+e.item+'・'+e.color)
+}
+const decisions=()=>'<div class="caption">次の判断</div><input type="hidden" id="reason" value="やめ"><div class="grid choices">'+reasons.map((r,i)=>btn(r,'chooseReason('+i+')')).join('')+'</div>'
+function chooseReason(i,saveDraft=true){
+ $('reason').value=reasons[i]
+ sheet.querySelectorAll('.choices button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+ if(saveDraft)$('reason').dispatchEvent(new Event('input',{bubbles:true}))
+}
+function zoneForm(){
+ let s=active(),x=state(s)
+ modal('ゾーン当落・CZ','<div class="grid gap">'+sel('zone','確認ゾーン',zones,s.target)+sel('result','結果',results)+'</div><p>当選時は突入直前、外れたら判断時のG数を記録。実G・液晶Gは一の位を切り捨てます。</p><div class="grid">'+num('ec','CZ間 実G')+num('el','液晶G')+'</div><div id="hit" hidden class="gap">'+sel('cause','当選契機',['不明','規定G数','強チェリー','バレット','天井','その他'])+'</div><div id="loot" hidden><div class="grid gap">'+counter('addex','獲得 EX')+counter('addsc','獲得 SC')+'</div></div><div class="gap">'+decisions()+'</div>'+metaForm('この区間の設定・モード判定')+btn('記録する','check(()=>commit(false))','main wide'))
+ wireCounters(sheet)
+ chooseReason(reasons.indexOf($('reason').value),false)
+ $('result').onchange=()=>{let r=$('result').selectedIndex;$('result').style.setProperty('--tone',['#ffb779','#5ce1aa','#ff888c','#d6b2ff','#cbd1d6','#cbd1d6'][r]);$('hit').hidden=!(r>=1&&r<=3);$('loot').hidden=r!==2};$('result').onchange()
+}
+function finish(){let x=state(active());let low=Math.max(x.cz,x.n-50);modal('離席する','<p>最後に確認したゲーム数を入力してください。</p><div class="grid">'+num('ec','CZ間 実G',low)+num('el','液晶G',tens(x.lcd)+tens(low)-tens(x.cz))+'</div>'+metaForm('終了時の設定・モード判定')+btn('保存して終了','check(()=>commit(true))','main wide'))}
+function commit(end){
+ let s=active(),x=state(s),cz=read('ec'),lcd=read('el'),r=end?-1:$('result').selectedIndex,czHit=r===1||r===2,at=r===1||r===3,reason=end?reasons[0]:$('reason').value
+ let g=cz-tens(x.cz),bonus=lcd-tens(x.lcd)-g
+ if(g<0||bonus<0||cz<x.n-50)throw Error('入力した実G・液晶Gが前の記録と合いません。直近のアイテムとゲーム数をご確認ください。')
+ let e={step:10,type:end?'離席':'ゾーン',time:now(),zone:end?'':$('zone').value,result:end?'離席':results[r],cz,lcd,g:g+(czHit?15:0),bonus,reason,cause:r>0&&r<=3?$('cause').value:'',ex:r===2?read('addex'):0,sc:r===2?read('addsc'):0,meta:metaRead()}
+ let reset=at||czHit
+ e.next={at:at?0:x.at+e.g,cz:reset?0:cz,lcd:reset?0:lcd,ex:at?0:x.ex+e.ex,sc:at?0:x.sc+e.sc,n:reset?50:Math.max(x.n,50*(1+Math.floor(cz/50))),red:at?false:x.red,round:x.round+Number(at),segment:at?1:x.segment+Number(czHit)}
+ localStorage.removeItem(key()+'.event');change(()=>{s.log.push(e);if(reason===reasons[0]){s.end=e.time;page=1}},s.end?'保存しました':reason===reasons[0]?'実戦を保存しました':'区間を追加しました');scrollTo(0,0)
+}
+const desc=m=>Object.entries(m||{}).filter(([k,v])=>v!=='不明').map(([k,v])=>k+' '+v).join(' ・ ')
+function timeline(s){return '<div class="box">'+s.log.slice().reverse().map(e=>'<div class="event"><small>'+time(e.time)+'</small><div>'+(e.item?'<b class="tint c'+colors.indexOf(e.color)+'">'+e.n+'G　'+e.item+'・'+e.color+'</b><br><small>'+e.source+'　'+e.phase+'</small>':'<b>'+e.zone+' '+e.result+'　'+(e.result==='離席'?'':e.reason)+'</b><br><small>実 '+e.cz+'G　液晶 '+e.lcd+'G　加算 +'+e.bonus+'G '+e.cause+(e.ex?' EX+'+e.ex:'')+(e.sc?' SC+'+e.sc:'')+' '+desc(e.meta)+'</small>')+'</div></div>').join('')+'<div class="event"><small>'+time(s.time)+'</small><div><b>着席　'+s.target+' 狙い</b><br><small>AT間 '+s.start.at+'　CZ間 '+s.start.cz+'　液晶 '+s.start.lcd+'<br>'+desc(s.meta)+'</small></div></div></div>'}
+const sum=(s,k)=>s.log.reduce((t,e)=>t+(e[k]||0),0)
+function historyPage(){return '<h1>実戦履歴</h1><div class="bar"><small>'+db.length+' 件の記録</small>'+btn(icon('undo')+' 戻す','undo()','flat')+'</div>'+db.map((s,i)=>'<details><summary><div>'+date(s.time)+'　'+time(s.time)+'　'+s.target+'<br><small>'+(s.end?'終了':'記録中')+'　'+s.log.length+' 件　推定 '+Math.round(sum(s,'g')*50/31)+' 枚</small></div></summary>'+timeline(s)+'<div class="grid">'+btn('削除','removeSession('+i+')','danger')+(s.end?btn('最終入力を修正','reopen('+i+')'):btn('入力に戻る','go(0)'))+'</div></details>').join('')+(!db.length?'<p>記録はまだありません。</p>':'')}
+function removeSession(i){if(confirm('この実戦記録を削除しますか？'))change(()=>db.splice(i,1),'削除しました')}
+function reopen(i){if(active())return alert('進行中の実戦を先に終了してください。');if(!confirm('最後の入力を取り消して再開しますか？'))return;change(()=>{delete db[i].end;db[i].log.pop();page=0})}
+const rate=(v,n)=>n?(v*100/n).toFixed(1)+'%':'—'
+let filter=0
+function stats(){
+ let sessions=db.filter(s=>s.end),events=sessions.flatMap(s=>s.log),z=events.filter(e=>e.zone),cz=z.filter(e=>e.result.startsWith('CZ')),win=cz.filter(e=>e.result==='CZ成功'),gs=events.reduce((n,e)=>n+(e.g||0),0),plus=events.reduce((n,e)=>n+(e.bonus||0),0)
+ let all=events.filter(e=>e.item&&(!filter||[e.source==='着席時',e.source==='遊技中',e.phase==='赤確認後'][filter-1]))
+ return '<h1>集計</h1><small>終了した実戦のみ · '+sessions.length+' 件</small><div class="box grid">'+metric('平均推定投資',sessions.length?Math.round(gs*50/31/sessions.length):'—','枚')+metric('平均液晶加算',sessions.length?(plus/sessions.length).toFixed(1):'—')+metric('CZ突破率',rate(win.length,cz.length),'')+metric('AT当選',win.length+z.filter(e=>e.result==='AT直撃').length,'回')+metric('CZ当選',cz.length,'回')+metric('通常G合計 ÷ CZ件数',cz.length?((gs-15*cz.length)/cz.length).toFixed(1):'—')+'</div><div class="box"><h2>ゾーン別の結果</h2><table><tr><th>狙い</th><th>当選 / 判定</th><th>当選率</th></tr>'+zones.map(k=>{let a=z.filter(e=>e.zone===k&&results.indexOf(e.result)<4),n=a.filter(e=>e.result!=='非当選').length;return a.length?'<tr><td>'+k+'</td><td>'+n+' / '+a.length+'</td><td>'+rate(n,a.length)+'</td></tr>':''}).join('')+'</table><p>CZ・直撃を当選として計上。判別不能と途中終了は除外。</p></div><div class="box"><h2>アイテム　'+all.length+' 件</h2>'+sel('filter','集計対象',['すべて','着席時','遊技中','赤確認後'],['すべて','着席時','遊技中','赤確認後'][filter])+'<table><tr><th>種類</th><th>青</th><th>緑</th><th>赤</th></tr>'+[...items,'比率'].map((it,i)=>'<tr><td>'+it+'</td>'+colors.map((c,j)=>{let n=all.filter(e=>e.color===c&&(i===5||e.item===it)).length;return '<td class="tint c'+j+'">'+(i===5?rate(n,all.length):n)+'</td>'}).join('')+'</tr>').join('')+'</table></div>'+btn(icon('down')+' CSV出力','downloadLog()','wide main')
+}
+function downloadLog(json=false){
+ if(!db.length)return flash('まだ記録がありません')
+ let rows=[['着席ID','状態','日時','AT区間','CZ区間','種別','狙い','AT間実G','CZ間実G','液晶G','追加消化G(CZ込)','加算G','推定消費枚数','抽選G','アイテム','色','記録時点','赤確認','ゾーン','結果','契機','EX初期または獲得','SC初期または獲得','判断','履歴画面示唆',...Object.keys(fields)]]
+ for(let s of db){let x=s.start;for(let e of [{type:'着席',time:s.time,meta:s.meta,...s.start},...s.log]){
+ rows.push([s.id,s.end?'終了':'記録中',e.time,x.round,x.segment,e.type,s.target,e.item?'':x.at+e.cz-(e.step===10?tens(x.cz):x.cz),e.cz,e.lcd,e.g,e.bonus,e.g!=null?(e.g*50/31).toFixed(2):'',e.n&&e.item?e.n:'',e.item,e.color,e.source,e.phase,e.zone,e.result,e.cause,e.ex,e.sc,e.reason,e.meta?.履歴画面示唆,...Object.keys(fields).map(k=>e.meta?.[k])]);x=e.next||x}}
+ let url=URL.createObjectURL(new Blob([json?JSON.stringify(db,null,2):'\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:json?'application/json':'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=(demo?'demo-':'')+'ggo-'+Date.now()+(json?'.json':'.csv');a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function settings(){return '<h1>設定・データ</h1><div class="box"><h2>ブラウザ保存　<span class="tag">試作版</span></h2><p>端末間の同期とDiscord認証は未接続です。サイトデータを消すと記録も消えます。定期的に出力してください。</p>'+btn('CSV出力','downloadLog()','main wide')+btn('JSON出力','downloadLog(true)','wide')+'</div><div class="box"><h2>投資の推定条件</h2><p>50枚で31G固定。CZ成功・失敗には15Gを追加。AT中の遊技と回収枚数は集計しません。CSVの日時はUTCです。</p></div>'+btn(demo?'自分の記録に戻る':'デモで操作を試す','toggleDemo()','wide')+(demo?btn('デモを最初に戻す','resetDemo()','wide'):'')}
+function resetDemo(){localStorage.removeItem(key());demo=false;toggleDemo()}
+function render(){
+ const s=active()
+ app.innerHTML='<header><div class="brand row"><span>'+icon('input')+' GGO</span>LOG</div>'+(demo?btn('デモ終了 '+icon('close'),'toggleDemo()','flat lime'):page===0&&!s?btn('デモで操作を試す','toggleDemo()','tag'):'<small>'+icon('ok')+' 端末保存</small>')+'</header>'+(page===0?s?live(s):startForm():page===1?historyPage():page===2?stats():settings())+'<nav>'+['実戦入力','履歴','集計','設定'].map((t,i)=>btn(icon(['input','history','chart','settings'][i])+t,'go('+i+')',page===i?'on':'')).join('')+'</nav>'
+ if($('filter'))$('filter').onchange=e=>{filter=e.target.selectedIndex;render()}
+ if($('at')){
+  let draft=JSON.parse(localStorage.getItem(key()+'.draft')||'{}')
+  let inputs=app.querySelectorAll('input,select')
+  for(let el of inputs)if(draft[el.id]!=null)restoreField(el,draft[el.id])
+  if(draft.zoneRule==='nextAT')target(draft.target);else nextZone()
+  wireCounters(app)
+  function updateExtras(){
+   const counts=['ex','sc'].filter(k=>+$(k).value>0).map(k=>k.toUpperCase()+' '+$(k).value)
+   $('extraInfo').textContent=[...counts,$('hint').value].filter(Boolean).join(' ・ ')
+  }
+  $('extras').addEventListener('input',updateExtras)
+  updateExtras()
+  $('at').oninput=e=>{
+   for(let k of ['cz','lcd'])if(!$(k).dataset.edited)$(k).value=e.target.value
+   nextZone()
+  }
+  for(let k of ['cz','lcd']){if($(k).value!==$('at').value)$(k).dataset.edited=1;$(k).oninput=()=>$(k).dataset.edited=1}
+  const draftSave=()=>localStorage.setItem(key()+'.draft',JSON.stringify({...Object.fromEntries([...inputs].map(e=>[e.id,e.value])),target:targetId,zoneRule:'nextAT'}))
+  inputs.forEach(el=>el.addEventListener('input',draftSave));app.querySelectorAll('.zone').forEach(el=>el.addEventListener('click',draftSave))
+ }
+}
+render()
+</script></body></html>
