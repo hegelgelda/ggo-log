@@ -97,13 +97,22 @@ label{min-width:0}
 #sheet .review b{font-size:14px;color:#a2dcff}
 #autoNote{color:#9cddc6;line-height:1.6;overflow-wrap:anywhere}
 #sheet [hidden]{display:none}
+#priorInfo:not(:empty){display:block;color:var(--lime);margin-top:4px;line-height:1.5}
+#prior[open] #priorInfo{display:none}
+#prior label{font-size:13px}
+#prior label:last-child{grid-column:1/-1}
+#prior summary{min-height:36px}
+.entryRow{margin-top:12px;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:6px}
+.entryRow label{display:contents;font-size:14px;font-weight:600}
+.entryRow select{margin:0}
+.choices button:nth-child(5){font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 </style></head>
 <body><div id="app"></div><dialog id="sheet"></dialog><div hidden id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet')
 const icons={input:'M12 2v20M2 12h20 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0',history:'M3 4v6h6M4 10a9 9 0 1 1 1 8M12 7v6l4 2',chart:'M4 20v-7M12 20V4M20 20V9',settings:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6m9 6v6M3 12h13m4 0h1M16 9v6',undo:'M8 4l-6 6 6 6M3 10h11q7 0 7 6v3',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',close:'M6 6l12 12M6 18 18 6',ok:'M4 12l5 5L20 6',down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'}
 const icon=k=>'<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
-const items=['光剣','アミュスフィア','ヘカートⅡ','黒星','バギー'],modes=['キリト','詩乃','シノン','死銃','全モード'],colors=['青','緑','赤'],zones=['50G','100G','250G','350G','500G','650G','800G','実G天井','その他'],results=['非当選','CZ成功','CZ失敗','AT直撃','通過・判別不能','途中終了','AT天井'],reasons=['やめ','続行（アイテム）','続行（mode）','続行（天井）']
+const items=['光剣','アミュスフィア','ヘカートⅡ','黒星','バギー'],modes=['キリト','詩乃','シノン','死銃','全モード'],colors=['青','緑','赤'],zones=['50G','100G','250G','350G','500G','650G','800G','実G天井','その他'],results=['非当選','CZ成功','CZ失敗','AT直撃','通過・判別不能','途中終了','AT天井'],reasons=['やめ','続行（アイテム）','続行（mode）','続行（天井）','続行（シューティングチャージ）','続行（SCアイコン）','続行（EXアイコン）','続行（次回ゾーン）']
 const btn=(txt,fn,cl='')=>'<button type="button" class="'+cl+'" onclick="'+fn+'">'+txt+'</button>'
 const sel=(id,label,list,v)=>'<label>'+label+'<select id="'+id+'">'+list.map(s=>'<option value="'+s+'" '+(s==v?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
 const tens=v=>Math.floor(Number(v)/10)*10
@@ -251,23 +260,45 @@ function wireCounters(root){
   })
  }
 }
-function startForm(){return '<h1>記録ページ</h1><div class="box"><div class="bar"><h2>ゲーム数</h2><small>単位　G</small></div><div class="grid g3 gap">'+num('at','AT間')+num('cz','CZ間')+num('lcd','液晶')+'</div><p>実G・液晶Gは10G刻み。AT間から他の2項目を補完します。</p><div class="bar gap"><h2>狙いのゾーン</h2><small id="zoneHint"></small></div><div class="grid aims gap">'+targets.map((z,i)=>btn(z,'target('+i+')','zone')).join('')+'</div></div><details id="extras"><summary><span>保有アイコン・履歴画面示唆<small id="extraInfo"></small></span></summary><div class="grid gap">'+counter('ex','EX')+counter('sc','SC')+'</div><div class="hintRow"><label for="hint">履歴画面示唆</label><select id="hint"><option value="">未選択</option>'+hints.map(h=>'<option>'+h+'</option>').join('')+'</select></div></details>'+btn('実戦を開始 '+icon('arrow'),'check(begin)','wide main')+'<p style="text-align:center">試作版　／　記録はこのブラウザに保存</p>'}
+const entryReasons=['ゾーン狙い','GGO狙い','モード狙い','天井狙い','アイコン狙い','複合狙い']
+const deniedZones=['不明','100G','250G','350G','500G','650G']
+const priorFields={
+ 前回最終否定ゾーン:deniedZones,
+ 前々回最終否定ゾーン:deniedZones,
+ 天国連続否定回数:['不明','1回','2回','3回','4回','5回','6回以上'],
+ 前回結果:['不明','CZ失敗','AT当選'],
+ 前回AT結果:['不明','駆け抜け','1勝','2勝','3勝以上','上位']
+}
+const priorKeys=Object.keys(priorFields)
+function priorForm(){
+ return '<details id="prior"><summary><span>前回・前々回の履歴<small id="priorInfo"></small></span><small>任意</small></summary><p>着席前に確認できた範囲で、最後に非当選を確認したゾーンを選択。飛び越しは含めません。</p><div class="grid gap">'+priorKeys.map(k=>sel('prev'+k,k,priorFields[k])).join('')+'</div></details>'
+}
+const readPrior=()=>Object.fromEntries(priorKeys.map(k=>[k,$('prev'+k).value]))
+function priorSummary(){
+ const labels=['前回','前々回','天国否定','前回結果','前回AT']
+ const data=readPrior()
+ $('priorInfo').textContent=priorKeys.map((k,i)=>data[k]==='不明'?'':labels[i]+' '+data[k]).filter(Boolean).join(' ・ ')
+}
+function startForm(){return '<h1>記録ページ</h1><div class="box"><div class="bar"><h2>ゲーム数</h2><small>単位　G</small></div><div class="grid g3 gap">'+num('at','AT間')+num('cz','CZ間')+num('lcd','液晶')+'</div><p>実G・液晶Gは10G刻み。AT間から他の2項目を補完します。</p><div class="bar gap"><h2>狙いのゾーン</h2><small id="zoneHint"></small></div><div class="grid aims gap">'+targets.map((z,i)=>btn(z,'target('+i+')','zone')).join('')+'</div><div class="entryRow">'+sel('entryReason','着席理由',entryReasons)+'</div></div><details id="extras"><summary><span>保有アイコン・履歴画面示唆<small id="extraInfo"></small></span></summary><div class="grid gap">'+counter('ex','EX')+counter('sc','SC')+'</div><div class="hintRow"><label for="hint">履歴画面示唆</label><select id="hint"><option value="">未選択</option>'+hints.map(h=>'<option>'+h+'</option>').join('')+'</select></div></details>'+priorForm()+btn('実戦を開始 '+icon('arrow'),'check(begin)','wide main')+'<p style="text-align:center">試作版　／　記録はこのブラウザに保存</p>'}
 let targetId=-1,manual=false
 function target(i,auto=false){
  targetId=targets[i]?i:-1
  manual=!auto
+ if(!$('entryReason').dataset.edited){
+  $('entryReason').value=({'GGO狙い':'GGO狙い','AT天井狙い':'天井狙い'})[targets[targetId]]||'ゾーン狙い'
+ }
  $('zoneHint').textContent=targetId<0?'手動で選択':manual?'手動選択中':'液晶から自動選択'
  document.querySelectorAll('.zone').forEach((e,j)=>{
   e.classList.toggle('chosen',j===targetId)
   e.setAttribute('aria-pressed',String(j===targetId))
  })
 }
-function begin(){if(targetId<0)throw Error('狙いのゾーンを選択してください');let at=read('at'),cz=read('cz'),lcd=read('lcd'),ex=read('ex'),sc=read('sc');if(cz>at||lcd<cz)throw Error('CZ間はAT間以下、液晶はCZ間以上で入力してください');let s={id:Date.now(),time:now(),target:targets[targetId],start:{at,cz,lcd,ex,sc,n:Math.max(50,50*Math.floor(cz/50)),red:false,round:1,segment:1},log:[],meta:$('hint').value?{履歴画面示唆:$('hint').value}:{}};localStorage.removeItem(key()+'.draft');change(()=>db.unshift(s),'実戦を開始しました');scrollTo(0,0)}
+function begin(){if(targetId<0)throw Error('狙いのゾーンを選択してください');let at=read('at'),cz=read('cz'),lcd=read('lcd'),ex=read('ex'),sc=read('sc');if(cz>at||lcd<cz)throw Error('CZ間はAT間以下、液晶はCZ間以上で入力してください');let s={id:Date.now(),time:now(),target:targets[targetId],entryReason:$('entryReason').value,prior:readPrior(),start:{at,cz,lcd,ex,sc,n:Math.max(50,50*Math.floor(cz/50)),red:false,round:1,segment:1},log:[],meta:$('hint').value?{履歴画面示唆:$('hint').value}:{}};localStorage.removeItem(key()+'.draft');change(()=>db.unshift(s),'実戦を開始しました');scrollTo(0,0)}
 const metric=(l,v,u='G')=>'<div><small>'+l+'</small><div class="kpi">'+v+'<small>'+u+'</small></div></div>'
 const seat=(s,x)=>x.round===1&&x.segment===1&&x.n<=s.start.cz
 function live(s){
  let x=state(s),old=seat(s,x)
- return '<div class="box hero"><div class="bar"><em>● '+(demo?'DEMO':'LIVE')+'　 AT '+x.round+' / CZ '+x.segment+'</em><small>狙い　'+s.target+'</small></div><div class="grid g3 metrics gap">'+metric('AT間',x.at)+metric('CZ間',x.cz)+metric('液晶',x.lcd)+'</div><div class="bar gap"><small>最終記録時点　 EX '+x.ex+'　SC '+x.sc+'</small>'+btn('離席する','finish()','flat')+'</div></div><div class="bar">'+btn(icon('undo')+' 戻す','undo()','flat')+btn(icon('plus')+' ゾーン当落・CZ','zoneForm()','zoneAction')+'</div><div class="box"><div class="bar"><h2>アイテム</h2><span class="tag">'+(old?'着席時':'次の記録')+'　'+x.n+'G</span></div><div class="matrix">'+items.map((it,i)=>'<div><b>'+it+'</b><small>'+modes[i]+'</small></div>'+colors.map((c,j)=>btn('<i class="dot"></i>'+c,'record('+i+','+j+')','tint c'+j)).join('')).join('')+'</div></div><div class="bar gap2"><h2>記録の流れ</h2><small>新しい順</small></div>'+timeline(s)
+ return '<div class="box hero"><div class="bar"><em>● '+(demo?'DEMO':'LIVE')+'　 AT '+x.round+' / CZ '+x.segment+'</em><small>狙い　'+s.target+'</small></div>'+(s.entryReason?'<small>着席理由　'+s.entryReason+'</small>':'')+'<div class="grid g3 metrics gap">'+metric('AT間',x.at)+metric('CZ間',x.cz)+metric('液晶',x.lcd)+'</div><div class="bar gap"><small>最終記録時点　 EX '+x.ex+'　SC '+x.sc+'</small>'+btn('離席する','finish()','flat')+'</div></div><div class="bar">'+btn(icon('undo')+' 戻す','undo()','flat')+btn(icon('plus')+' ゾーン当落・CZ','zoneForm()','zoneAction')+'</div><div class="box"><div class="bar"><h2>アイテム</h2><span class="tag">'+(old?'着席時':'次の記録')+'　'+x.n+'G</span></div><div class="matrix">'+items.map((it,i)=>'<div><b>'+it+'</b><small>'+modes[i]+'</small></div>'+colors.map((c,j)=>btn('<i class="dot"></i>'+c,'record('+i+','+j+')','tint c'+j)).join('')).join('')+'</div></div><div class="bar gap2"><h2>記録の流れ</h2><small>新しい順</small></div>'+timeline(s)
 }
 function record(i,j){
  let s=active(),x=state(s),n=x.n,old=seat(s,x)
@@ -298,7 +329,7 @@ function commit(end){
  localStorage.removeItem(key()+'.event');change(()=>{s.log.push(e);if(reason===reasons[0]){s.end=e.time;page=1}},s.end?'保存しました':reason===reasons[0]?'実戦を保存しました':'区間を追加しました');scrollTo(0,0)
 }
 const desc=m=>Object.entries(m||{}).filter(([k,v])=>v!=='不明').map(([k,v])=>k+' '+v).join(' ・ ')
-function timeline(s){return '<div class="box">'+s.log.slice().reverse().map(e=>'<div class="event"><small>'+time(e.time)+'</small><div>'+(e.item?'<b class="tint c'+colors.indexOf(e.color)+'">'+e.n+'G　'+e.item+'・'+e.color+'</b><br><small>'+e.source+'　'+e.phase+'</small>':(e.passes||[]).map(p=>'<small>'+p.zone+' '+p.result+'</small><br>').join('')+'<b>'+(e.zone===e.result?'':e.zone)+' '+e.result+'　'+(e.result==='離席'?'':e.reason)+'</b><br><small>実 '+e.cz+'G　液晶 '+e.lcd+'G　加算 +'+e.bonus+'G '+e.cause+(e.ex?' EX+'+e.ex:'')+(e.sc?' SC+'+e.sc:'')+' '+desc(e.meta)+'</small>')+'</div></div>').join('')+'<div class="event"><small>'+time(s.time)+'</small><div><b>着席　'+s.target+'</b><br><small>AT間 '+s.start.at+'　CZ間 '+s.start.cz+'　液晶 '+s.start.lcd+'<br>'+desc(s.meta)+'</small></div></div></div>'}
+function timeline(s){return '<div class="box">'+s.log.slice().reverse().map(e=>'<div class="event"><small>'+time(e.time)+'</small><div>'+(e.item?'<b class="tint c'+colors.indexOf(e.color)+'">'+e.n+'G　'+e.item+'・'+e.color+'</b><br><small>'+e.source+'　'+e.phase+'</small>':(e.passes||[]).map(p=>'<small>'+p.zone+' '+p.result+'</small><br>').join('')+'<b>'+(e.zone===e.result?'':e.zone)+' '+e.result+'　'+(e.result==='離席'?'':e.reason)+'</b><br><small>実 '+e.cz+'G　液晶 '+e.lcd+'G　加算 +'+e.bonus+'G '+e.cause+(e.ex?' EX+'+e.ex:'')+(e.sc?' SC+'+e.sc:'')+' '+desc(e.meta)+'</small>')+'</div></div>').join('')+'<div class="event"><small>'+time(s.time)+'</small><div><b>着席　'+s.target+'</b><br><small>AT間 '+s.start.at+'　CZ間 '+s.start.cz+'　液晶 '+s.start.lcd+'<br>'+[s.entryReason?'着席理由　'+s.entryReason:'',desc(s.meta),desc(s.prior)].filter(Boolean).join('<br>')+'</small></div></div></div>'}
 const sum=(s,k)=>s.log.reduce((t,e)=>t+(e[k]||0),0)
 function historyPage(){return '<h1>実戦履歴</h1><div class="bar"><small>'+db.length+' 件の記録</small>'+btn(icon('undo')+' 戻す','undo()','flat')+'</div>'+db.map((s,i)=>'<details><summary><div>'+date(s.time)+'　'+time(s.time)+'　'+s.target+'<br><small>'+(s.end?'終了':'記録中')+'　'+s.log.length+' 件　推定 '+Math.round(sum(s,'g')*50/31)+' 枚</small></div></summary>'+timeline(s)+'<div class="grid">'+btn('削除','removeSession('+i+')','danger')+(s.end?btn('最終入力を修正','reopen('+i+')'):btn('入力に戻る','go(0)'))+'</div></details>').join('')+(!db.length?'<p>記録はまだありません。</p>':'')}
 function removeSession(i){if(confirm('この実戦記録を削除しますか？'))change(()=>db.splice(i,1),'削除しました')}
@@ -312,14 +343,21 @@ function stats(){
 }
 function downloadLog(json=false){
  if(!db.length)return flash('まだ記録がありません')
- let rows=[['着席ID','状態','日時','AT区間','CZ区間','種別','狙い','AT間実G','CZ間実G','液晶G','追加消化G(CZ込)','加算G','推定消費枚数','抽選G','アイテム','色','記録時点','赤確認','ゾーン','結果','契機','EX初期または獲得','SC初期または獲得','判断','履歴画面示唆',...Object.keys(fields)]]
- for(let s of db){let x=s.start;for(let e of [{type:'着席',time:s.time,meta:s.meta,...s.start},...s.log]){
+ let rows=[['着席ID','状態','日時','AT区間','CZ区間','種別','狙い','AT間実G','CZ間実G','液晶G','追加消化G(CZ込)','加算G','推定消費枚数','抽選G','アイテム','色','記録時点','赤確認','ゾーン','結果','契機','EX初期または獲得','SC初期または獲得','判断','履歴画面示唆',...Object.keys(fields),'着席理由',...priorKeys,'区間開始理由','続行理由']]
+ for(let s of db){
+ let x=s.start,section=s.entryReason||''
+ const context=[s.entryReason,...priorKeys.map(k=>s.prior?.[k])]
+ for(let e of [{type:'着席',time:s.time,meta:s.meta,...s.start},...s.log]){
  for(const pass of e.passes||[]){
-  const row=Array(rows[0].length).fill('')
+  const row=Array(rows[0].length-context.length-2).fill('')
   row.splice(0,7,s.id,s.end?'終了':'記録中',e.time,x.round,x.segment,'途中ゾーン',s.target)
-  row[18]=pass.zone;row[19]=pass.result;rows.push(row)
+  row[18]=pass.zone;row[19]=pass.result;rows.push([...row,...context,section,''])
  }
- rows.push([s.id,s.end?'終了':'記録中',e.time,x.round,x.segment,e.type,s.target,e.item?'':x.at+e.cz-(e.step===10?tens(x.cz):x.cz),e.cz,e.lcd,e.g,e.bonus,e.g!=null?(e.g*50/31).toFixed(2):'',e.n&&e.item?e.n:'',e.item,e.color,e.source,e.phase,e.zone,e.result,e.cause,e.ex,e.sc,e.reason,e.meta?.履歴画面示唆,...Object.keys(fields).map(k=>e.meta?.[k])]);x=e.next||x}}
+ const continuation=e.reason&&e.reason!==reasons[0]&&e.reason!=='離席'?e.reason:''
+ rows.push([s.id,s.end?'終了':'記録中',e.time,x.round,x.segment,e.type,s.target,e.item?'':x.at+e.cz-(e.step===10?tens(x.cz):x.cz),e.cz,e.lcd,e.g,e.bonus,e.g!=null?(e.g*50/31).toFixed(2):'',e.n&&e.item?e.n:'',e.item,e.color,e.source,e.phase,e.zone,e.result,e.cause,e.ex,e.sc,e.reason,e.meta?.履歴画面示唆,...Object.keys(fields).map(k=>e.meta?.[k]),...context,section,continuation])
+ if(continuation)section=continuation
+ x=e.next||x
+ }}
  let url=URL.createObjectURL(new Blob([json?JSON.stringify(db,null,2):'\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:json?'application/json':'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=(demo?'demo-':'')+'ggo-'+Date.now()+(json?'.json':'.csv');a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 function settings(){return '<h1>設定・データ</h1><div class="box"><h2>ブラウザ保存　<span class="tag">試作版</span></h2><p>端末間の同期とDiscord認証は未接続です。サイトデータを消すと記録も消えます。定期的に出力してください。</p>'+btn('CSV出力','downloadLog()','main wide')+btn('JSON出力','downloadLog(true)','wide')+'</div><div class="box"><h2>投資の推定条件</h2><p>50枚で31G固定。CZ成功・失敗には15Gを追加。AT中の遊技と回収枚数は集計しません。CSVの日時はUTCです。</p></div>'+btn(demo?'自分の記録に戻る':'デモで操作を試す','toggleDemo()','wide')+(demo?btn('デモを最初に戻す','resetDemo()','wide'):'')}
@@ -332,6 +370,10 @@ function render(){
   let draft=JSON.parse(localStorage.getItem(key()+'.draft')||'{}')
   let inputs=app.querySelectorAll('input,select')
   for(let el of inputs)if(draft[el.id]!=null)restoreField(el,draft[el.id])
+  if(draft.entryEdited)$('entryReason').dataset.edited='1'
+  $('entryReason').oninput=()=>{$('entryReason').dataset.edited='1'}
+  $('prior').addEventListener('input',priorSummary)
+  priorSummary()
   if(draft.zoneRule==='lcd'&&draft.manual)target(draft.target);else nextZone()
   wireCounters(app)
   function updateExtras(){
@@ -345,7 +387,7 @@ function render(){
    if(!$('lcd').dataset.edited)nextZone()
   }
   for(let k of ['cz','lcd']){if($(k).value!==$('at').value)$(k).dataset.edited=1;$(k).oninput=()=>{$(k).dataset.edited=1;if(k==='lcd')nextZone()}}
-  const draftSave=()=>localStorage.setItem(key()+'.draft',JSON.stringify({...Object.fromEntries([...inputs].map(e=>[e.id,e.value])),target:targetId,manual,zoneRule:'lcd'}))
+  const draftSave=()=>localStorage.setItem(key()+'.draft',JSON.stringify({...Object.fromEntries([...inputs].map(e=>[e.id,e.value])),target:targetId,manual,entryEdited:!!$('entryReason').dataset.edited,zoneRule:'lcd'}))
   inputs.forEach(el=>el.addEventListener('input',draftSave));app.querySelectorAll('.zone').forEach(el=>el.addEventListener('click',draftSave))
  }
 }
